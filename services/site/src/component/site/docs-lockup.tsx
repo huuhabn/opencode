@@ -4,19 +4,11 @@ import { Portal } from "solid-js/web"
 import { useI18n } from "~/context/i18n"
 import type { I18n } from "~/context/i18n-context"
 import { docsProducts } from "~/lib/docs-content"
-import { docsUrl, v1DocsUrl } from "~/lib/docs"
 import { Chevron, ExternalArrow } from "./icons"
 import { fanMotion } from "./fan-motion"
 import { onCloseMenus } from "./menu-open"
 import { siteSettings } from "./settings"
 import { inlineKey, isRtl } from "~/lib/direction"
-
-export const docsVersions = [
-  { id: "latest", label: "V2", meta: "(latest)" },
-  { id: "v1", label: "V1" },
-] as const
-
-export type DocsVersion = (typeof docsVersions)[number]["id"]
 
 /** A docs section's name in the page's language: "Docs" and "Build" translate, the product names don't. */
 export function docsSectionName(i18n: I18n, section: string) {
@@ -40,8 +32,7 @@ type Item = {
 /**
  * Settings › Docs switcher › lockup: the docs section word after the site's logo, like the Data and
  * Console headers (public/nav-demo/switcher.js). One button opens a menu of the docs sections, where
- * "Docs" has a submenu of versions. On the V1 docs the word reads "V1 docs" and the same menu marks V1
- * under "Docs". The menus are always in the page, hidden while closed, so pages that never hydrate (the docs)
+ * "Docs" is the current docs. The menus are always in the page, hidden while closed, so pages that never hydrate (the docs)
  * can open them from a delegated listener (src/docs/client.ts).
  */
 export function DocsLockup(props: {
@@ -55,47 +46,17 @@ export function DocsLockup(props: {
   /** Demo only: link the sections elsewhere and switch them in place instead of navigating. */
   href?: (label: string) => string
   onSelect?: (label: string) => void
-  /** The docs versions: this page in each (the docs, and the /docs demo). */
-  version?: {
-    current: DocsVersion
-    href: (id: DocsVersion) => string
-    onSelect: (id: DocsVersion) => void
-  }
 }) {
   const i18n = useI18n()
-  // On the V1 docs the product name says so: "V1 docs", with the same chevron and menu as the latest docs.
-  const v1 = () => props.version?.current === "v1"
   const name = (label: string) =>
-    v1()
-      ? i18n.t("docs.lockup.sectionDocs", { section: "V1" })
-      : label === "Docs"
-        ? docsSectionName(i18n, label)
-        : i18n.t("docs.lockup.sectionDocs", { section: docsSectionName(i18n, label) })
+    label === "Docs"
+      ? docsSectionName(i18n, label)
+      : i18n.t("docs.lockup.sectionDocs", { section: docsSectionName(i18n, label) })
   // The sections menu names each section's docs: "CLI docs", "API docs". The main docs are about OpenCode
   // itself, so they're "OpenCode docs" rather than "Docs docs".
   const menuName = (label: string) =>
     i18n.t("docs.lockup.sectionDocs", { section: label === "Docs" ? "OpenCode" : docsSectionName(i18n, label) })
-  // V1 is a version, not a section: "Docs" has a submenu of versions, V2 (these docs) and V1 (the old
-  // docs site). The /docs demo can pass its own (?version= switches in place).
   const sections = () => docsProducts.filter((product) => product.label !== "V1")
-  const defaultVersions: Item[] = [
-    {
-      id: "latest",
-      label: "V2",
-      meta: i18n.t("docs.version.latest"),
-      ariaLabel: i18n.t("docs.version.latestDocs"),
-      href: docsUrl(),
-    },
-    { id: "v1", label: "V1", ariaLabel: i18n.t("docs.version.v1Docs"), href: v1DocsUrl() },
-  ]
-  const versionItems = (version: NonNullable<typeof props.version>) =>
-    docsVersions.map((item) => ({
-      id: item.id,
-      label: item.label,
-      meta: "meta" in item ? i18n.t("docs.version.latest") : undefined,
-      ariaLabel: item.id === "latest" ? i18n.t("docs.version.latestDocs") : i18n.t("docs.version.v1Docs"),
-      href: version.href(item.id),
-    }))
   // The lockup lives beside the logo: in the sidebar, so it scrolls away with it at the end of the
   // page, or on phones in the top bar, so it stays above the page like the bar.
   const [host, setHost] = createSignal<HTMLElement>()
@@ -126,21 +87,10 @@ export function DocsLockup(props: {
           label: menuName(product.label),
           ariaLabel: menuName(product.label),
           href: props.href?.(product.label) ?? product.href,
-          sub:
-            product.label !== "Docs"
-              ? undefined
-              : props.version
-                ? {
-                    label: i18n.t("docs.version.label"),
-                    items: versionItems(props.version),
-                    current: props.version.current,
-                    onSelect: (id: string) => props.version?.onSelect(id as DocsVersion),
-                  }
-                : { label: i18n.t("docs.version.label"), items: defaultVersions, current: "latest" },
         }))}
         current={props.current}
         onSelect={props.onSelect}
-        split={{ label: i18n.t("docs.lockup.switch"), onSelect: props.onSelect, href: v1() ? v1DocsUrl() : undefined }}
+        split={{ label: i18n.t("docs.lockup.switch"), onSelect: props.onSelect }}
       />
     </div>
   )

@@ -2,9 +2,7 @@ import { describe, expect, test } from "bun:test"
 import type { ModelStatMetric } from "./model"
 import type { RetentionMetricRow } from "./home"
 
-process.env.DATA_DATABASE_HOST = "localhost"
-process.env.DATA_DATABASE_USERNAME = "stats"
-process.env.DATA_DATABASE_PASSWORD = "stats"
+process.env.DATABASE_URL = "postgresql://localhost/stats"
 
 const { buildRetentionEntries, buildStatsHomeData, normalizeStatRows } = await import("./home")
 

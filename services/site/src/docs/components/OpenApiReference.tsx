@@ -3,6 +3,7 @@ import { HeadingLink } from "~/component/site/on-this-page"
 import openapi from "../../../../../packages/protocol/openapi.json"
 import { latestDocs } from "../config"
 import { DocsLayout, type DocsAssets } from "../layouts/DocsLayout"
+import type { DocsLocale } from "../lib/navigation"
 import { formatOpenApiValue, openApiSchemaLabel, type OpenApiOperation, type OpenApiSchema } from "../lib/openapi"
 
 const methods = ["get", "post", "put", "patch", "delete", "options", "head"] as const
@@ -41,10 +42,11 @@ const schemas = Object.entries(openapi.components.schemas) as [string, OpenApiSc
  * resource with its endpoint cards (docs-variants.css api-7), then the schemas. Each card opens on
  * its own, and on its address (`#operation-id`, client.ts), so the page stays scannable.
  */
-export function OpenApiReference(props: { assets: DocsAssets }) {
+export function OpenApiReference(props: { assets: DocsAssets; locale?: DocsLocale }) {
   return (
     <DocsLayout
       set={latestDocs}
+      locale={props.locale}
       title="API"
       description="OpenCode HTTP API reference and OpenAPI specification."
       currentSlug="api"

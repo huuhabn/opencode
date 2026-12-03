@@ -46,7 +46,6 @@ import { loadMarkdownPages, markdownKey, markdownPagesLoaded } from "./use-markd
 import type { MarkdownPages } from "./markdown-pages"
 import { LiveMeta } from "~/component/head-meta"
 import { Chevron, ChevronRight, ExternalArrow, NewTab, ThemeIcon, themes } from "./icons"
-import { GitHubLink } from "./github-link"
 import { MenuSheet, MenuToggle } from "./phone-menu"
 import { siteLinks } from "./links"
 import {
@@ -141,7 +140,7 @@ const speculationRules = JSON.stringify({
           {
             href_matches: [
               "{/:locale}?/extensions/*",
-              // The home page is "/" and "/ja", not "/ja/".
+              // The home page is "/" and "/vi", not "/vi/".
               ...(import.meta.env.DEV
                 ? []
                 : staticPaths.flatMap((path) =>
@@ -555,7 +554,7 @@ export function Site(props: {
       )
   const secondary = () => footerLinks(links().secondary)
 
-  // Compare without the language prefix, so "/product", "/de/product" and a German visitor on an
+  // Compare without the language prefix, so "/product", "/vi/product" and a Vietnamese visitor on an
   // unprefixed URL all match the Product item. Links to other sites are never current.
   const current = (href: string) => {
     const url = new URL(href, "https://opencode.ai")
@@ -1022,7 +1021,11 @@ export function Site(props: {
 
   // The repo, as a GitHub mark: fixed in the top-right corner beside the sidebar (and at every
   // width on bare pages), in the top bar on small screens.
-  const githubLink = (owner: "corner" | "topbar") => <GitHubLink owner={owner} />
+  const headerLang = (owner: "corner" | "topbar") => (
+    <div data-component="header-lang" data-owner={owner}>
+      <LanguagePicker align="right" />
+    </div>
+  )
 
   const logoLink = (owner: "sidebar" | "topbar") => (
     <A
@@ -1318,14 +1321,14 @@ export function Site(props: {
           {logoLink("sidebar")}
           {logoMenuView("sidebar")}
           <div data-slot="bare-theme">{themeControls()}</div>
-          {githubLink("corner")}
+          {headerLang("corner")}
         </header>
       </Show>
       {/* Small screens: the logo and a menu button replace the sidebar. */}
       <Show when={!props.bare}>
         <header data-component="topbar">
           {logoLink("topbar")}
-          {githubLink("topbar")}
+          {headerLang("topbar")}
           <MenuToggle
             ref={(element) => (menuToggle = element)}
             open={menu()}
@@ -1404,7 +1407,7 @@ export function Site(props: {
           </Dynamic>
         </Show>
         {/* After the nav in reading order; fixed in the top-right corner (site.css). */}
-        <Show when={!props.bare}>{githubLink("corner")}</Show>
+        <Show when={!props.bare}>{headerLang("corner")}</Show>
 
         <main data-component="content" id="content" tabIndex={-1} ref={content} data-enter={enter ? "" : undefined}>
           <div data-slot="page" ref={page}>
@@ -1468,10 +1471,6 @@ export function Site(props: {
                       </li>
                     )}
                   </For>
-                  <li data-slot="language">
-                    <Bracket />
-                    <LanguagePicker />
-                  </li>
                   <li>{statusLink()}</li>
                 </ul>
               </nav>
@@ -1518,7 +1517,6 @@ export function Site(props: {
                 {copyright()}
                 <div data-slot="bar-controls">
                   {statusLink()}
-                  <LanguagePicker align="right" />
                   <Show when={siteSettings.themeSwitcher === "on"}>{themeControls()}</Show>
                 </div>
               </div>

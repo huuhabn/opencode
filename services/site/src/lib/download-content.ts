@@ -6,7 +6,7 @@ import {
   type PageSlug,
 } from "~/component/site/product-data"
 import type { Translate } from "~/i18n"
-import { v1DocsUrl } from "~/lib/docs"
+import { docsUrl } from "~/lib/docs"
 import { desktopBuilds, desktopInstall, getDownloadHref } from "~/lib/download"
 import { homeFaq } from "~/lib/faq-content"
 import { sdkInstalls } from "~/lib/install-commands"
@@ -43,7 +43,7 @@ export function downloadContent(t: Translate, route: (path: string) => string) {
       title: "Extensions",
       items: ["VS Code", "Cursor", "Zed", "Windsurf", "VSCodium"].map((label) => ({
         label,
-        href: v1DocsUrl("/ide/"),
+        href: docsUrl(),
       })),
     },
     actions: { download: t("download.action.download"), install: t("download.action.install") },

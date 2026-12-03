@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { legacyRedirect } from "../src/lib/legacy"
 
-const get = (path: string, options: { search?: string; method?: string; locale?: "de" | null } = {}) =>
+const get = (path: string, options: { search?: string; method?: string; locale?: "ar" | null } = {}) =>
   legacyRedirect({
     path,
     search: options.search ?? "",
@@ -41,19 +41,19 @@ describe("legacy redirects", () => {
   })
 
   test("localized go, zen and enterprise follow to the Console; other localized moves don't", () => {
-    expect(get("/enterprise", { locale: "de" })?.headers.get("Location")).toBe("/console/enterprise")
-    expect(get("/pricing", { locale: "de" })).toBeUndefined()
+    expect(get("/enterprise", { locale: "ar" })?.headers.get("Location")).toBe("/console/enterprise")
+    expect(get("/pricing", { locale: "ar" })).toBeUndefined()
   })
 
   test("the old dashboard, Black, stats, share and IDE links", () => {
-    const auth = get("/workspace/wrk_123/go", { method: "POST", locale: "de" })
+    const auth = get("/workspace/wrk_123/go", { method: "POST", locale: "ar" })
     expect(auth?.status).toBe(302)
     expect(auth?.headers.get("Location")).toBe("https://opencode.ai/console/login")
     expect(auth?.headers.get("Cache-Control")).toBe("no-store")
     expect(get("/authorize")).toBeUndefined()
     expect(get("/black/plans")?.status).toBe(301)
     expect(get("/black/plans")?.headers.get("Location")).toBe("/console/go")
-    const stats = get("/stats/models", { search: "?range=7d", method: "POST", locale: "de" })
+    const stats = get("/stats/models", { search: "?range=7d", method: "POST", locale: "ar" })
     expect(stats?.status).toBe(308)
     expect(stats?.headers.get("Location")).toBe("/data/models?range=7d")
     expect(get("/stats")?.headers.get("Location")).toBe("/data")
@@ -62,7 +62,7 @@ describe("legacy redirects", () => {
     const share = get("/s/abc123")
     expect(share?.status).toBe(301)
     expect(share?.headers.get("Location")).toBe("https://opncd.ai/share/abc123")
-    expect(get("/ide/", { locale: "de" })?.headers.get("Location")).toBe("/v1/docs/ide/")
+    expect(get("/ide/", { locale: "ar" })?.headers.get("Location")).toBe("/docs/")
     expect(get("/ideas")).toBeUndefined()
   })
 

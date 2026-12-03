@@ -1,23 +1,4 @@
-export const LOCALES = [
-  "en",
-  "zh",
-  "zht",
-  "ko",
-  "de",
-  "es",
-  "fr",
-  "it",
-  "da",
-  "ja",
-  "pl",
-  "ru",
-  "uk",
-  "ar",
-  "no",
-  "br",
-  "th",
-  "tr",
-] as const
+export const LOCALES = ["en", "ar", "vi"] as const
 
 export type Locale = (typeof LOCALES)[number]
 
@@ -31,66 +12,21 @@ function fix(pathname: string) {
 
 const LABEL = {
   en: "English",
-  zh: "简体中文",
-  zht: "繁體中文",
-  ko: "한국어",
-  de: "Deutsch",
-  es: "Español",
-  fr: "Français",
-  it: "Italiano",
-  da: "Dansk",
-  ja: "日本語",
-  pl: "Polski",
-  ru: "Русский",
-  uk: "Українська",
   ar: "العربية",
-  no: "Norsk",
-  br: "Português (Brasil)",
-  th: "ไทย",
-  tr: "Türkçe",
+  vi: "Tiếng Việt",
 } satisfies Record<Locale, string>
 
 // The language's name in English, shown beside its own name for readers who can't read the page.
 const ENGLISH = {
   en: "English",
-  zh: "Chinese, Simplified",
-  zht: "Chinese, Traditional",
-  ko: "Korean",
-  de: "German",
-  es: "Spanish",
-  fr: "French",
-  it: "Italian",
-  da: "Danish",
-  ja: "Japanese",
-  pl: "Polish",
-  ru: "Russian",
-  uk: "Ukrainian",
   ar: "Arabic",
-  no: "Norwegian",
-  br: "Portuguese, Brazil",
-  th: "Thai",
-  tr: "Turkish",
+  vi: "Vietnamese",
 } satisfies Record<Locale, string>
 
 const TAG = {
   en: "en",
-  zh: "zh-Hans",
-  zht: "zh-Hant",
-  ko: "ko",
-  de: "de",
-  es: "es",
-  fr: "fr",
-  it: "it",
-  da: "da",
-  ja: "ja",
-  pl: "pl",
-  ru: "ru",
-  uk: "uk",
   ar: "ar",
-  no: "no",
-  br: "pt-BR",
-  th: "th",
-  tr: "tr",
+  vi: "vi",
 } satisfies Record<Locale, string>
 
 export function parseLocale(value: unknown): Locale | null {
@@ -114,11 +50,10 @@ export function strip(pathname: string) {
 }
 
 /**
- * True for an address that takes a locale prefix. The docs (English only, at /docs, with the V1
- * docs at /v1/docs and the V2 docs' old /v2), other apps on the domain (the Console, the old
- * dashboard) and the English-only pages (the changelog and the font) have one address in every
- * language: route() leaves them unprefixed, and their prefixed addresses redirect there
- * (middleware.ts).
+ * True for an address that takes a locale prefix. The docs (their own languages, at /docs and
+ * /docs/vi), other apps on the domain (the Console, the old dashboard) and the English-only pages
+ * (the changelog and the font) have one address in every site language: route() leaves them
+ * unprefixed, and their prefixed addresses redirect there (middleware.ts).
  */
 export function localized(pathname: string) {
   return !/^\/(v1|v2|docs|console|auth|workspace|changelog|font)(?=$|[/.?#])/.test(strip(pathname))
@@ -140,8 +75,8 @@ export function english(locale: Locale) {
 }
 
 /**
- * A language's name in the page's language, shown beside its own name ("ドイツ語" beside "Deutsch" on
- * /ja). English pages keep the names in ENGLISH, which match how the docs list them.
+ * A language's name in the page's language, shown beside its own name ("العربية" beside "Arabic" on
+ * /ar). English pages keep the names in ENGLISH.
  */
 export function displayName(locale: Locale, page: Locale) {
   if (page === "en") return ENGLISH[locale]
@@ -161,26 +96,8 @@ function match(input: string): Locale | null {
   const value = input.trim().toLowerCase()
   if (!value) return null
 
-  if (value.startsWith("zh")) {
-    if (value.includes("hant") || value.includes("-tw") || value.includes("-hk") || value.includes("-mo")) return "zht"
-    return "zh"
-  }
-
-  if (value.startsWith("ko")) return "ko"
-  if (value.startsWith("de")) return "de"
-  if (value.startsWith("es")) return "es"
-  if (value.startsWith("fr")) return "fr"
-  if (value.startsWith("it")) return "it"
-  if (value.startsWith("da")) return "da"
-  if (value.startsWith("ja")) return "ja"
-  if (value.startsWith("pl")) return "pl"
-  if (value.startsWith("ru")) return "ru"
-  if (value.startsWith("uk")) return "uk"
   if (value.startsWith("ar")) return "ar"
-  if (value.startsWith("tr")) return "tr"
-  if (value.startsWith("th")) return "th"
-  if (value.startsWith("pt")) return "br"
-  if (value.startsWith("no") || value.startsWith("nb") || value.startsWith("nn")) return "no"
+  if (value.startsWith("vi")) return "vi"
   if (value.startsWith("en")) return "en"
   return null
 }

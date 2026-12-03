@@ -1,5 +1,5 @@
 import { config } from "~/config"
-import { docsUrl, v1DocsUrl } from "~/lib/docs"
+import { docsUrl } from "~/lib/docs"
 import { docsInstalls } from "~/lib/install-commands"
 import { blocks, codeFence, link, richToMarkdown, type RichText } from "~/lib/markdown"
 
@@ -12,7 +12,6 @@ export const docsProducts = [
   { label: "Build", href: docsUrl("/build") },
   { label: "API", href: docsUrl("/api") },
   { label: "Console", href: docsUrl("/console") },
-  { label: "V1", href: v1DocsUrl() },
 ]
 
 export const docsPages = [

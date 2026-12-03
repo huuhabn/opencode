@@ -66,21 +66,6 @@ export function shareTags(props: {
 // Open Graph wants language_TERRITORY.
 const OG_LOCALE = {
   en: "en_US",
-  zh: "zh_CN",
-  zht: "zh_TW",
-  ko: "ko_KR",
-  de: "de_DE",
-  es: "es_ES",
-  fr: "fr_FR",
-  it: "it_IT",
-  da: "da_DK",
-  ja: "ja_JP",
-  pl: "pl_PL",
-  ru: "ru_RU",
-  uk: "uk_UA",
   ar: "ar_AR",
-  no: "nb_NO",
-  br: "pt_BR",
-  th: "th_TH",
-  tr: "tr_TR",
+  vi: "vi_VN",
 } satisfies Record<Locale, string>

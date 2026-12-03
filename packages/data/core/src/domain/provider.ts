@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm"
+import { and, asc, eq, inArray, sql } from "drizzle-orm"
 import { Effect, Layer } from "effect"
 import * as Context from "effect/Context"
 import { DatabaseError, DrizzleClient } from "../database"
@@ -122,8 +122,18 @@ export class ProviderStatRepo extends Context.Service<ProviderStatRepo, Provider
         return db
           .insert(providerStat)
           .values(includeUniqueUsers ? chunk : omitUniqueUsers(chunk))
-          .onDuplicateKeyUpdate({
+          .onConflictDoUpdate({
+            target: [
+              providerStat.grain,
+              providerStat.period_key,
+              providerStat.dataset,
+              providerStat.tier,
+              providerStat.client,
+              providerStat.source,
+              providerStat.provider,
+            ],
             set: {
+              updated_at: sql`now()`,
               sessions: inserted("sessions"),
               requests: inserted("requests"),
               ...(includeUniqueUsers ? { unique_users: inserted("unique_users") } : {}),

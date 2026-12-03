@@ -11,12 +11,10 @@ Deploys the opencode.ai/data site from `packages/data` as three Workers with `cf
 `script/build.ts` builds all three into one Build Output tree and `script/deploy.ts` deploys them with
 `cf deploy --prebuilt`, the OG Worker first. The `data` job in `.github/workflows/deploy.yml` runs
 `deploy:dev` or `deploy:production` and passes the Worker secrets from AWS Secrets Manager
-(`opencode/<stage>/DATA_DATABASE_HOST`, `DATA_DATABASE_USERNAME`, `DATA_DATABASE_PASSWORD`,
-`R2_SQL_AUTH_TOKEN`, `DATA_HIDDEN_MODELS`) with `--secrets-file`. Each Worker gets only the secrets
+(`opencode/<stage>/R2_SQL_AUTH_TOKEN`, `DATA_HIDDEN_MODELS`) with `--secrets-file`. Each Worker gets only the secrets
 its config declares.
 
-The database is the `opencode-stats` PlanetScale database: the `dev` branch for dev and `production`
-for production, through the `data-worker-<stage>` password. It is not managed as code.
+The database is Neon PostgreSQL through the `neon-ai-agents` Hyperdrive configuration. Local scripts use `DATABASE_URL` directly.
 
 Every config, `script/build.ts` and `script/deploy.ts` take the stage from `--mode`, which must be `dev` or
 `production` (`stage.ts`). Anything else, including no mode, throws instead of falling back to production, so pass

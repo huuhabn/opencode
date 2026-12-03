@@ -47,6 +47,32 @@
   width: auto;
 }
 
+/* The header's switch sits where the GitHub mark did: fixed at the top-right on wide screens, and in
+   the top bar on small ones. */
+[data-component="header-lang"][data-owner="corner"] {
+  position: fixed;
+  top: calc(
+    max(var(--banner-offset, 0px), env(safe-area-inset-top, 0px)) + var(--top) + var(--logo-height) / 2 - 1.25rem
+  );
+  inset-inline-end: calc(var(--page-offset, 0px) + var(--github-right, 1rem));
+  z-index: 8;
+}
+
+[data-component="topbar"] [data-component="header-lang"],
+[data-component="bare-chrome"] [data-component="header-lang"] {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 60rem) {
+  [data-slot="frame"] > [data-component="header-lang"] {
+    display: none;
+  }
+}
+
+[data-component="header-lang"] [data-slot="trigger"] {
+  color: var(--text-strong);
+}
+
 [data-component="footer"] [data-component="language-picker"] {
   width: 100%;
 }

@@ -57,10 +57,11 @@ export function surfaceOf(path: string) {
   return pages.has(parts[1]) ? `www-${parts[1]}` : "www-other"
 }
 
-/** What a view targets: the docs' section (`v1` for the V1 docs), the extension, the release or the legal document; `""` for the rest. */
+/** What a view targets: the docs' section, the extension, the release or the legal document; `""` for the rest. */
 export function targetOf(path: string) {
-  if (/^\/v1\/docs(\/|$)/.test(path)) return "v1"
   const parts = path.split("/").filter((part) => part !== "")
+  if (parts[0] === "docs" && parts[1] === "vi") parts.splice(1, 1)
+  if (parts[0] === "v1" && parts[1] === "docs") return ""
   const part = parts[0] === "docs" || pages.has(parts[0]) ? parts[1] : undefined
   return (part ?? "").replace(/[^A-Za-z0-9_.:+-]+/g, "-").slice(0, 96)
 }

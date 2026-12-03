@@ -7,11 +7,11 @@
   "preview_urls": false,
   "env": {
     "dev": {
-      "name": "opencode-dev-files",
-      "account_id": "d8e944f537ceef3f06a5bd3aec1d7a53",
+      "name": "vexaltrix-dev-files",
+      "account_id": "f6185a1b1093fd2a719fc3af7d5519a5",
       "vars": { "STAGE": "dev" },
-      "routes": [{ "pattern": "dev.opencode.ai/files/*", "zone_name": "dev.opencode.ai" }],
-      "r2_buckets": [{ "binding": "FILES", "bucket_name": "opencode-dev-files" }],
+      "routes": [{ "pattern": "dev.vexaltrix.com/files/*", "zone_name": "vexaltrix.com" }],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "vexaltrix-dev-files" }],
     },
     "production": {
       "name": "opencode-production-files",

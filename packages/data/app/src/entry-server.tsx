@@ -1,4 +1,5 @@
 // @refresh reload
+import "./lib/database.cloudflare"
 import { createHandler, StartServer, type Asset, type PageEvent } from "@solidjs/start/server"
 import openTuiMonoRegularLatin from "./asset/fonts/opentui-mono-regular-latin.woff2?url"
 import { getRequestEvent } from "solid-js/web"

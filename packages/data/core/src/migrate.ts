@@ -1,4 +1,4 @@
-import { migrate } from "drizzle-orm/planetscale-serverless/migrator"
+import { migrate } from "drizzle-orm/postgres-js/migrator"
 import { Config, ConfigProvider, Effect } from "effect"
 import { DrizzleClient, layer } from "./database"
 
@@ -15,7 +15,7 @@ class MigrationError extends Error {
 
 const applyMigrations = Effect.fn("Database.migrate")(function* () {
   const migrationsDir = yield* Config.NonEmptyString("DATABASE_MIGRATIONS_DIR")
-    .pipe(Config.withDefault("./migrations"))
+    .pipe(Config.withDefault("./migrations-postgres"))
     .parse(ConfigProvider.fromEnv())
   const db = yield* DrizzleClient
   yield* Effect.logInfo("applying database migrations").pipe(Effect.annotateLogs({ migrationsDir }))

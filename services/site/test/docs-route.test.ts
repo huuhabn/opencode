@@ -1,34 +1,22 @@
 import { describe, expect, test } from "bun:test"
-import { latestDocs, v1Docs } from "../src/docs/config"
+import { latestDocs } from "../src/docs/config"
 import { docsHostRedirect, docsRoute } from "../src/docs/route"
 
 // Slugs as `virtual:docs-pages` lists them (src/docs/vite.ts): content paths, plus the API reference.
 const slugs = {
   latest: ["index", "config", "cli", "cli/keybinds", "console/api/inference", "console/go", "console/models", "api"],
-  v1: [
-    "index",
-    "config",
-    "ide",
-    "policies",
-    "ja",
-    "ja/config",
-    "ja/ide",
-    "ja/policies",
-    "zh-cn/config",
-    "pt-br",
-    "nb/config",
-  ],
 }
 const route = (path: string, accept = "text/html") => docsRoute(new URL(path, "https://opencode.ai"), accept, slugs)
 
 describe("docs routes", () => {
   test("serve V2 pages at /docs, with or without the trailing slash", () => {
     for (const path of ["/docs", "/docs/", "/docs/index"])
-      expect(route(path)).toEqual({ type: "page", set: latestDocs, slug: "index", markdown: false, twin: true })
+      expect(route(path)).toEqual({ type: "page", set: latestDocs, slug: "index", locale: "en", markdown: false, twin: true })
     expect(route("/docs/cli/keybinds/")).toEqual({
       type: "page",
       set: latestDocs,
       slug: "cli/keybinds",
+      locale: "en",
       markdown: false,
       twin: true,
     })
@@ -36,6 +24,7 @@ describe("docs routes", () => {
       type: "page",
       set: latestDocs,
       slug: "cli/keybinds",
+      locale: "en",
       markdown: false,
       twin: true,
     })
@@ -46,6 +35,7 @@ describe("docs routes", () => {
       type: "page",
       set: latestDocs,
       slug: "config",
+      locale: "en",
       markdown: true,
       twin: true,
     })
@@ -53,23 +43,43 @@ describe("docs routes", () => {
       type: "page",
       set: latestDocs,
       slug: "config",
+      locale: "en",
       markdown: true,
       twin: true,
     })
     for (const path of ["/docs.md", "/docs/index.md"])
-      expect(route(path)).toEqual({ type: "page", set: latestDocs, slug: "index", markdown: true, twin: true })
+      expect(route(path)).toEqual({ type: "page", set: latestDocs, slug: "index", locale: "en", markdown: true, twin: true })
   })
 
   test("serve the API reference as a file without a twin, at its one URL", () => {
-    expect(route("/docs/api")).toEqual({ type: "page", set: latestDocs, slug: "api", markdown: false, twin: false })
+    expect(route("/docs/api")).toEqual({ type: "page", set: latestDocs, slug: "api", locale: "en", markdown: false, twin: false })
     expect(route("/docs/api/")).toEqual({ type: "redirect", location: "/docs/api", status: 307 })
     expect(route("/docs/api.md")).toEqual({ type: "missing" })
   })
 
-  test("send paths without a V2 page to the same path on the V1 docs, temporarily", () => {
+  test("answer a path with no page as missing", () => {
     for (const path of ["/docs/ja/", "/docs/ja/agents/", "/docs/zh-cn/config", "/docs/ide/", "/docs/lsp.md"])
-      expect(route(path)).toEqual({ type: "redirect", location: `/v1/docs${path.slice("/docs".length)}`, status: 302 })
-    expect(route("/docs/ide/?ref=app")).toEqual({ type: "redirect", location: "/v1/docs/ide/?ref=app", status: 302 })
+      expect(route(path)).toEqual({ type: "missing" })
+  })
+
+  test("serve the same page in Vietnamese under /docs/vi", () => {
+    expect(route("/docs/vi/")).toEqual({ type: "page", set: latestDocs, slug: "index", locale: "vi", markdown: false, twin: true })
+    expect(route("/docs/vi/config/")).toEqual({
+      type: "page",
+      set: latestDocs,
+      slug: "config",
+      locale: "vi",
+      markdown: false,
+      twin: true,
+    })
+    expect(route("/docs/vi/config.md")).toEqual({
+      type: "page",
+      set: latestDocs,
+      slug: "config",
+      locale: "vi",
+      markdown: true,
+      twin: true,
+    })
   })
 
   test("move pages that moved", () => {
@@ -96,42 +106,30 @@ describe("docs routes", () => {
   })
 })
 
-describe("V1 docs routes", () => {
-  const page = (slug: string, markdown = false) => ({ type: "page" as const, set: v1Docs, slug, markdown, twin: true })
+describe("old V1 docs addresses", () => {
   const moved = (path: string, location: string, status = 301) =>
     expect(route(path)).toEqual({ type: "redirect", location, status })
 
-  test("serve V1 pages at /v1/docs, in English and in their languages, with their Markdown twins", () => {
-    for (const path of ["/v1/docs", "/v1/docs/"]) expect(route(path)).toEqual(page("index"))
-    expect(route("/v1/docs/ide/")).toEqual(page("ide"))
-    expect(route("/v1/docs/ja/")).toEqual(page("ja"))
-    expect(route("/v1/docs/ja/config")).toEqual(page("ja/config"))
-    expect(route("/v1/docs/ja/policies/")).toEqual(page("ja/policies"))
-    expect(route("/v1/docs.md")).toEqual(page("index", true))
-    expect(route("/v1/docs/ja.md")).toEqual(page("ja", true))
-    expect(route("/v1/docs/config/", "text/markdown")).toEqual(page("config", true))
-    expect(route("/v1/docs/llms.txt")).toEqual({ type: "file", set: v1Docs, path: "/llms.txt" })
+  test("send /v1/docs to the same V2 page", () => {
+    moved("/v1/docs", "/docs/")
+    moved("/v1/docs/", "/docs/")
+    moved("/v1/docs/config/", "/docs/config/")
+    moved("/v1/docs/ja/config", "/docs/config/")
+    moved("/v1/docs/ide/", "/docs/")
+    moved("/v1/docs.md", "/docs/index.md")
   })
 
-  test("send the V1 app's other names for its languages to theirs, permanently", () => {
-    moved("/v1/docs/zh/config/", "/v1/docs/zh-cn/config/")
-    moved("/v1/docs/ZH-CN/config", "/v1/docs/zh-cn/config/")
-    moved("/v1/docs/br/", "/v1/docs/pt-br/")
-    moved("/v1/docs/no/config.md", "/v1/docs/nb/config.md")
-    moved("/v1/docs/en/ide/?ref=app", "/v1/docs/ide/?ref=app")
-    moved("/v1/docs/uk/", "/v1/docs/")
-  })
-
-  test("send Go and Zen, share links and the schemas where they live", () => {
+  test("send the old language folders and moved pages to V2", () => {
+    moved("/v1/docs/zh/config/", "/docs/config/")
+    moved("/v1/docs/ZH-CN/config", "/docs/config/")
+    moved("/v1/docs/br/", "/docs/")
+    moved("/v1/docs/no/config.md", "/docs/config.md")
+    moved("/v1/docs/en/ide/?ref=app", "/docs/?ref=app")
+    moved("/v1/docs/uk/", "/docs/")
     moved("/v1/docs/go", "/docs/console/go/")
     moved("/v1/docs/ja/zen/", "/docs/console/models/")
     moved("/v1/docs/s/abc123", "https://opncd.ai/share/abc123")
     moved("/v1/docs/config.json", "/config.json")
-  })
-
-  test("answer a missing V1 page with a 404, never another redirect", () => {
-    for (const path of ["/v1/docs/nope/", "/v1/docs/ja/nope", "/v1/docs/api"])
-      expect(route(path)).toEqual({ type: "missing" })
   })
 
   test("send docs.opencode.ai's addresses to the same path under /docs", () => {

@@ -1,9 +1,6 @@
-import type { Link, Parent, Root, RootContent } from "mdast"
+import type { Parent, Root, RootContent } from "mdast"
 import type { MdxJsxAttribute, MdxJsxFlowElement } from "mdast-util-mdx-jsx"
 import { visit } from "unist-util-visit"
-import { latestDocs, v1Docs } from "./config"
-import { docsHref } from "./lib/navigation"
-import { v1Page, v1Slug } from "./lib/v1-navigation"
 
 // The V1 docs' Starlight syntax (vite.ts), as the site's docs components (document.tsx): asides
 // (`:::tip[Title]`, remark-directive) as Callout, Tabs as Tabs (code tabs, or panels of prose), Steps
@@ -98,35 +95,6 @@ function tabbed(node: MdxJsxFlowElement, id: string) {
     name: "Slot",
     attributes: [attribute("name", String(index))],
   }))
-}
-
-/**
- * Starlight's links, as the V1 docs wrote them: pages under /docs/ (or relative, `./providers`), in
- * English. They go to the page in the reader's language. Their anchors are English too, which
- * render.tsx moves to the heading in the same place on that page.
- * Images under the app's assets are in /v1/docs/assets.
- */
-export function remarkStarlightLinks(options: { slug: string }) {
-  const { locale } = v1Page(options.slug)
-  // A Starlight page path (`providers`, `ja/agents`, or the intro's ``) as the reader's language's page.
-  const page = (path: string) => (v1Docs.locales!.includes(path.split("/")[0]) ? path : v1Slug(locale, path || "index"))
-  const resolve = (url: string) => {
-    const image = /^(?:\.\.\/)+assets\/(.+)$/.exec(url)
-    if (image) return `${v1Docs.base}assets/${image[1]}`
-    if (/^([a-z][\w+.-]*:|\/\/)/i.test(url) || url === "/" || (url.startsWith("/") && !/^\/docs(\/|#|$)/.test(url)))
-      return url
-    const [path, hash] = url.split("#")
-    const relative = path
-      .replace(/^\/docs(\/|$)/, "")
-      .replace(/^\.\//, "")
-      .replace(/\/$/, "")
-    if (relative === "go" || relative === "zen")
-      return docsHref(relative === "go" ? "console/go" : "console/models", latestDocs)
-    if (path === "") return url
-    return `${docsHref(page(relative), v1Docs)}${hash === undefined ? "" : `#${hash}`}`
-  }
-  return (tree: Root) =>
-    visit(tree, ["link", "image"], (node) => void ((node as Link).url = resolve((node as Link).url)))
 }
 
 function text(node: unknown): string {

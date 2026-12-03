@@ -1,4 +1,5 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig } from "cloudflare:workers"
+import "./database"
 import { R2Sql } from "@opencode/data-core/r2-sql"
 import { layer } from "@opencode/data-core/runtime"
 import {
@@ -13,7 +14,7 @@ import type { DataSyncParams } from "./schedule"
 
 const runtimeLayer = Layer.mergeAll(layer, R2Sql.layer)
 // Each step runs one period's R2 SQL queries (10-minute request timeout, with
-// page retries) and its PlanetScale writes.
+// page retries) and its PostgreSQL writes through Hyperdrive.
 const STEP: WorkflowStepConfig = {
   timeout: "30 minutes",
   retries: { limit: 2, delay: "1 minute", backoff: "exponential" },

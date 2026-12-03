@@ -25,10 +25,7 @@ export default defineConfig(({ mode }) => {
         DataSyncWorkflow: bindings.workflow({ name, worker: name, exportName: "DataSyncWorkflow" }),
         STAGE: bindings.text(current),
         ...(current === "dev" && { R2_SQL_ACCOUNT_ID: bindings.text(stageAccount(current)) }),
-        // Set from AWS Secrets Manager (opencode/<stage>/*) by the deploy job.
-        DATA_DATABASE_HOST: bindings.secret(),
-        DATA_DATABASE_USERNAME: bindings.secret(),
-        DATA_DATABASE_PASSWORD: bindings.secret(),
+        HYPERDRIVE: bindings.hyperdrive({ id: "701f3593efbc46ffa9da215e5957a158" }),
         R2_SQL_AUTH_TOKEN: bindings.secret(),
         DATA_HIDDEN_MODELS: bindings.secret(),
       },

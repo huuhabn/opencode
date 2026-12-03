@@ -47,6 +47,8 @@
       "@effect/platform-node-shared": "4.1.0",
       "@effect/sql-sqlite-bun": "4.1.0",
       "@effect/sql-sqlite-node": "4.1.0",
+      "@neondatabase/serverless": "1.2.2",
+      "postgres": "3.4.7",
       "@npmcli/arborist": "9.4.0",
       "@types/bun": "1.4.3",
       "@hona/strobe": "0.42.0",

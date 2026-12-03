@@ -3,13 +3,12 @@ import path from "node:path"
 import { transformAsync } from "@babel/core"
 import { compile } from "@mdx-js/mdx"
 import solid from "babel-preset-solid"
-import remarkDirective from "remark-directive"
 import remarkGfm from "remark-gfm"
 import remarkSmartypants from "remark-smartypants"
 import { VFile } from "vfile"
 import type { Plugin } from "vite"
 import { parse } from "yaml"
-import { docsSets, latestDocs, v1Docs, type DocsSet } from "./config"
+import { docsSets, latestDocs, type DocsSet } from "./config"
 import { frontmatterSchema } from "./frontmatter"
 import { docsSlug } from "./lib/navigation"
 import recmaSolid from "./recma-solid"
@@ -18,19 +17,9 @@ import rehypeShiki from "./rehype-shiki"
 import rehypeTableScroll from "./rehype-table-scroll"
 import remarkDocsLinks from "./remark-links"
 import remarkSlots from "./remark-slots"
-import remarkStarlight, { remarkStarlightLinks } from "./remark-starlight"
 
 const repository = path.join(import.meta.dirname, "../../../..")
 const pages = "virtual:docs-pages"
-// The V1 docs' MDX imports their old app's config (config.mjs) for a few URLs, as production had them.
-const v1Config = "\0docs-v1-config"
-const v1ConfigValues = {
-  url: "https://opencode.ai",
-  console: "https://opencode.ai/auth",
-  email: "help@anoma.ly",
-  github: "https://github.com/anomalyco/opencode",
-  discord: "https://opencode.ai/discord",
-}
 
 /**
  * The docs in the site's Vite build: compiles each set's MDX into server-only Solid modules (for
@@ -41,12 +30,10 @@ export function docs(): Plugin {
   return {
     name: "opencode-docs",
     enforce: "pre",
-    resolveId(id, importer) {
+    resolveId(id) {
       if (id === pages) return `\0${pages}`
-      if (id.endsWith("/config.mjs") && importer && setOf(importer)?.id === "v1") return v1Config
     },
     load(id) {
-      if (id === v1Config) return `export default ${JSON.stringify(v1ConfigValues)}`
       if (id !== `\0${pages}`) return
       const slugs = docsSets.map((set) => [set.id, slugsOf(set)])
       return `export const docsSlugs = ${JSON.stringify(Object.fromEntries(slugs))}`
@@ -86,7 +73,6 @@ function slugsOf(set: DocsSet) {
 // MDX as Astro's MDX integration compiled it (GitHub-flavoured Markdown, smart punctuation, Shiki,
 // heading ids), with the docs' own plugins, which wrap code in the site's CodeFrame and headings in
 // HeadingLink. The module also exports the page's frontmatter, its headings and its Markdown twin (`# Title` and the source, as the docs have always served it).
-// The V1 docs are Starlight's MDX (remark-starlight.ts), and their twins leave out its imports.
 async function compileMdx(source: string, id: string, set: DocsSet) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source)
   const parsed = frontmatterSchema.safeParse(match ? parse(match[1]) : {})
@@ -99,10 +85,7 @@ async function compileMdx(source: string, id: string, set: DocsSet) {
     format: "mdx",
     elementAttributeNameCase: "html",
     stylePropertyNameCase: "css",
-    remarkPlugins:
-      set.id === "v1"
-        ? v1Plugins(id)
-        : [remarkGfm, remarkSmartypants, [remarkDocsLinks, { base: set.base }], remarkSlots],
+    remarkPlugins: [remarkGfm, remarkSmartypants, [remarkDocsLinks, { base: set.base }], remarkSlots],
     rehypePlugins: [rehypeShiki, rehypeTableScroll, rehypeHeadings],
     recmaPlugins: [recmaSolid],
   })
@@ -110,27 +93,6 @@ async function compileMdx(source: string, id: string, set: DocsSet) {
     String(compiled.value).replaceAll("import.meta.env.BASE_URL", JSON.stringify(set.base)),
     `export const frontmatter = ${JSON.stringify(parsed.data)}`,
     `export const headings = ${JSON.stringify(compiled.data.headings ?? [])}`,
-    `export const markdown = ${JSON.stringify(`# ${parsed.data.title}\n\n${set.id === "v1" ? v1Markdown(body) : body.trim()}`)}`,
+    `export const markdown = ${JSON.stringify(`# ${parsed.data.title}\n\n${body.trim()}`)}`,
   ].join("\n")
-}
-
-function v1Plugins(id: string) {
-  const slug = docsSlug(path.relative(path.join(repository, v1Docs.content), id).replaceAll("\\", "/"))
-  return [
-    remarkGfm,
-    remarkSmartypants,
-    remarkDirective,
-    remarkStarlight,
-    [remarkStarlightLinks, { slug }],
-  ] satisfies NonNullable<Parameters<typeof compile>[1]>["remarkPlugins"]
-}
-
-/** A V1 page's Markdown without its MDX imports and exports. */
-function v1Markdown(body: string) {
-  let fenced = false
-  const lines = body.split("\n").filter((line) => {
-    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced
-    return fenced || !/^(import|export) /.test(line)
-  })
-  return lines.join("\n").trim()
 }

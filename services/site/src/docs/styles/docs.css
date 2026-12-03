@@ -156,9 +156,9 @@
       display: none;
     }
 
-    /* No menu button (the two bars are the docs' navigation); the GitHub mark takes its column. */
-    [data-component="topbar"] [data-component="github-link"] {
-      margin-inline-end: -0.75rem;
+    /* No menu button (the two bars are the docs' navigation); the language switch takes its column. */
+    [data-component="topbar"] [data-component="docs-lang"] {
+      margin-inline-end: 0.25rem;
     }
 
     /* The Contents bar sits right under the section row from load (it follows the sidebar in the
@@ -446,7 +446,7 @@
   }
 }
 
-/* Phones: search in the top bar, before the GitHub mark, with the same 44px target. */
+/* Phones: search in the top bar, before the language switch, with the same 44px target. */
 [data-site] [data-component="topbar"] [data-slot="search-button"] {
   display: grid;
   place-items: center;
@@ -460,7 +460,7 @@
     height: 20px;
   }
 
-  & + [data-component="github-link"] {
+  & + [data-component="docs-lang"] {
     margin-inline-start: 0;
   }
 
@@ -983,5 +983,38 @@
     )
     [data-component="docs-version-notice"][data-placement="header"] {
     visibility: hidden;
+  }
+}
+
+[data-component="docs-lang"] {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--mono-size, 0.8125rem);
+  white-space: nowrap;
+}
+
+[data-component="docs-lang"] a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+[data-component="docs-lang"] a[aria-current="page"] {
+  color: var(--text-strong);
+}
+
+[data-component="docs-lang"][data-owner="corner"] {
+  position: fixed;
+  top: calc(
+    max(var(--banner-offset, 0px), env(safe-area-inset-top, 0px)) + var(--top) + var(--logo-height) / 2 - 0.6rem
+  );
+  inset-inline-end: calc(1.25rem + env(safe-area-inset-right, 0px));
+  z-index: 8;
+}
+
+@media (max-width: 60rem) {
+  [data-slot="frame"] > [data-component="docs-lang"] {
+    display: none;
   }
 }

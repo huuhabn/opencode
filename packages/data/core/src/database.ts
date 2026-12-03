@@ -1,5 +1,5 @@
-import { Client } from "@planetscale/database"
-import { drizzle } from "drizzle-orm/planetscale-serverless"
+import postgres from "postgres"
+import { drizzle } from "drizzle-orm/postgres-js"
 import { Config, ConfigProvider, Effect, Layer, Option, Schema } from "effect"
 import * as Context from "effect/Context"
 import { Resource } from "./resource"
@@ -13,12 +13,22 @@ export class DatabaseSettings extends Schema.Class<DatabaseSettings>("DatabaseSe
 
 const decodeDatabaseSettings = Schema.decodeUnknownSync(DatabaseSettings)
 
+let runtimeDatabaseUrl: string | undefined
+
+export function setRuntimeDatabaseUrl(url: string) {
+  runtimeDatabaseUrl = url
+}
+
+export function getRuntimeDatabaseUrl() {
+  return runtimeDatabaseUrl ?? process.env.DATABASE_URL ?? Resource.DataDatabase.url
+}
+
 const config = Config.all({
   // Read the linked database lazily, so importing this module in a Worker does not
   // touch bindings at module scope.
   url: Config.NonEmptyString("DATABASE_URL").pipe(
     Config.option,
-    Config.map(Option.getOrElse(() => Resource.DataDatabase.url)),
+    Config.map(Option.getOrElse(getRuntimeDatabaseUrl)),
   ),
 }).pipe(Config.map(decodeDatabaseSettings))
 
@@ -32,18 +42,8 @@ export class DatabaseConfig extends Context.Service<DatabaseConfig, DatabaseSett
   )
 }
 
-// Each request is one statement (a transaction is several), so this bounds a
-// single upsert chunk, not a whole write. A 500-row upsert normally finishes in
-// seconds; without a bound, a hung request holds the step until its 30-minute timeout.
-const DATABASE_REQUEST_TIMEOUT_MS = 60_000
-
 function makeDrizzle(settings: DatabaseSettings) {
-  return drizzle({
-    client: new Client({
-      url: settings.url,
-      fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(DATABASE_REQUEST_TIMEOUT_MS) }),
-    }),
-  })
+  return drizzle({ client: postgres(settings.url) })
 }
 
 export type Drizzle = ReturnType<typeof makeDrizzle>

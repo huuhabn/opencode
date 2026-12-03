@@ -1,6 +1,6 @@
-import { Client } from "@planetscale/database"
+import postgres from "postgres"
 import { Effect } from "effect"
-import { Resource } from "../resource"
+import { getRuntimeDatabaseUrl } from "../database"
 import type { ModelStatMetric } from "./model"
 import { RETIRED_STAT_PROVIDERS, statProvider } from "./model-normalization"
 import { isMissingRetentionTable } from "./retention"
@@ -344,7 +344,10 @@ async function queryRows(query: string, params: string[] = []) {
   if (cached && cached.expiresAt > now) return cached.value
   if (cached) queryCache.delete(key)
 
-  const value = new Client({ url: databaseUrl() }).execute(query, params).then((result) => result.rows as RawRow[])
+  let parameterIndex = 0
+  const value = postgres(databaseUrl()).unsafe(query.replace(/\?/g, () => `$${++parameterIndex}`), params).then(
+    (result) => result as RawRow[],
+  )
   const entry = { expiresAt: now + QUERY_CACHE_TTL_MS, value }
   queryCache.set(key, entry)
   if (queryCache.size > QUERY_CACHE_MAX_ENTRIES) queryCache.delete(queryCache.keys().next().value!)
@@ -356,7 +359,7 @@ async function queryRows(query: string, params: string[] = []) {
 }
 
 function databaseUrl() {
-  return process.env.DATABASE_URL ?? Resource.DataDatabase.url
+  return getRuntimeDatabaseUrl()
 }
 
 function stringValue(value: unknown) {

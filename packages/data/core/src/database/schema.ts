@@ -1,6 +1,6 @@
-import { bigint, char, datetime, decimal, index, int, mysqlTable, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { bigint, char, index, integer, numeric, pgTable, serial, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 
-export const modelStat = mysqlTable(
+export const modelStat = pgTable(
   "model_stat",
   {
     ...periodColumns(),
@@ -8,9 +8,9 @@ export const modelStat = mysqlTable(
     model: varchar({ length: 256 }).notNull(),
     provider_model: varchar({ length: 256 }).notNull().default(""),
     ...metricColumns(),
-    rank_by_tokens: int(),
-    rank_by_requests: int(),
-    rank_by_cost: int(),
+    rank_by_tokens: integer(),
+    rank_by_requests: integer(),
+    rank_by_cost: integer(),
     ...timestampColumns(),
   },
   (table) => [
@@ -29,17 +29,17 @@ export const modelStat = mysqlTable(
   ],
 )
 
-export const providerStat = mysqlTable(
+export const providerStat = pgTable(
   "provider_stat",
   {
     ...periodColumns(),
     provider: varchar({ length: 128 }).notNull(),
     ...metricColumns(),
     ...marketShareColumns(),
-    rank_by_tokens: int(),
-    rank_by_requests: int(),
-    rank_by_sessions: int(),
-    rank_by_cost: int(),
+    rank_by_tokens: integer(),
+    rank_by_requests: integer(),
+    rank_by_sessions: integer(),
+    rank_by_cost: integer(),
     ...timestampColumns(),
   },
   (table) => [
@@ -71,7 +71,7 @@ export const providerStat = mysqlTable(
   ],
 )
 
-export const geoStat = mysqlTable(
+export const geoStat = pgTable(
   "geo_stat",
   {
     ...periodColumns(),
@@ -81,10 +81,10 @@ export const geoStat = mysqlTable(
     continent: varchar({ length: 8 }).notNull().default(""),
     ...metricColumns(),
     ...marketShareColumns(),
-    rank_by_tokens: int(),
-    rank_by_requests: int(),
-    rank_by_sessions: int(),
-    rank_by_cost: int(),
+    rank_by_tokens: integer(),
+    rank_by_requests: integer(),
+    rank_by_sessions: integer(),
+    rank_by_cost: integer(),
     ...timestampColumns(),
   },
   (table) => [
@@ -117,10 +117,10 @@ export const geoStat = mysqlTable(
   ],
 )
 
-export const modelRetention = mysqlTable(
+export const modelRetention = pgTable(
   "model_retention",
   {
-    id: bigint({ mode: "number" }).autoincrement().primaryKey(),
+    id: serial().primaryKey(),
     cohort_date: char({ length: 10 }).notNull(),
     dataset: varchar({ length: 64 }).notNull().default("all"),
     tier: varchar({ length: 64 }).notNull().default("all"),
@@ -145,7 +145,7 @@ export const modelRetention = mysqlTable(
 
 function periodColumns() {
   return {
-    id: bigint({ mode: "number" }).autoincrement().primaryKey(),
+    id: serial().primaryKey(),
     grain: varchar({ length: 16 }).notNull(),
     period_key: varchar({ length: 32 }).notNull(),
     dataset: varchar({ length: 64 }).notNull().default("all"),
@@ -168,13 +168,13 @@ function metricColumns() {
     input_cost_microcents: bigint({ mode: "number" }).notNull().default(0),
     output_cost_microcents: bigint({ mode: "number" }).notNull().default(0),
     total_cost_microcents: bigint({ mode: "number" }).notNull().default(0),
-    avg_duration_ms: decimal({ precision: 12, scale: 2, mode: "number" }),
-    p50_duration_ms: int(),
-    p95_duration_ms: int(),
-    avg_ttfb_ms: decimal({ precision: 12, scale: 2, mode: "number" }),
-    p50_ttfb_ms: int(),
-    p95_ttfb_ms: int(),
-    avg_output_tps: decimal({ precision: 12, scale: 4, mode: "number" }),
+    avg_duration_ms: numeric({ precision: 12, scale: 2, mode: "number" }),
+    p50_duration_ms: integer(),
+    p95_duration_ms: integer(),
+    avg_ttfb_ms: numeric({ precision: 12, scale: 2, mode: "number" }),
+    p50_ttfb_ms: integer(),
+    p95_ttfb_ms: integer(),
+    avg_output_tps: numeric({ precision: 12, scale: 4, mode: "number" }),
     success_count: bigint({ mode: "number" }).notNull().default(0),
     error_count: bigint({ mode: "number" }).notNull().default(0),
     sample_count: bigint({ mode: "number" }).notNull().default(0),
@@ -183,15 +183,15 @@ function metricColumns() {
 
 function marketShareColumns() {
   return {
-    market_share_tokens: decimal({ precision: 10, scale: 6, mode: "number" }),
-    market_share_requests: decimal({ precision: 10, scale: 6, mode: "number" }),
-    market_share_sessions: decimal({ precision: 10, scale: 6, mode: "number" }),
+    market_share_tokens: numeric({ precision: 10, scale: 6, mode: "number" }),
+    market_share_requests: numeric({ precision: 10, scale: 6, mode: "number" }),
+    market_share_sessions: numeric({ precision: 10, scale: 6, mode: "number" }),
   }
 }
 
 function timestampColumns() {
   return {
-    created_at: datetime({ mode: "date" }).notNull().defaultNow(),
-    updated_at: datetime({ mode: "date" }).notNull().defaultNow().onUpdateNow(),
+    created_at: timestamp({ mode: "date" }).notNull().defaultNow(),
+    updated_at: timestamp({ mode: "date" }).notNull().defaultNow(),
   }
 }

@@ -55,8 +55,8 @@ describe("funnel config", () => {
   test("reports a page the same in every language, by its path without the locale", () => {
     for (const locale of LOCALES)
       for (const path of routes.map(sample)) expect(surfaceOf(strip(route(locale, path)))).toBe(surfaces[path])
-    expect(strip("/ja/desktop")).toBe("/desktop")
-    expect(targetOf(strip("/zh/product/browse"))).toBe("browse")
+    expect(strip("/vi/desktop")).toBe("/desktop")
+    expect(targetOf(strip("/ar/product/browse"))).toBe("browse")
   })
 
   test("reports every docs page as www-docs, targeting its section", () => {
@@ -70,14 +70,14 @@ describe("funnel config", () => {
       expect(targetOf(path)).toBe(slug === "index" ? "" : slug.split("/")[0])
     }
     expect([surfaceOf("/docs/"), targetOf("/docs/cli/keybinds/")]).toEqual(["www-docs", "cli"])
-    // The V1 docs, in every language, as one target.
+    expect([surfaceOf("/docs/vi/config/"), targetOf("/docs/vi/config/")]).toEqual(["www-docs", "config"])
     for (const path of ["/v1/docs/", "/v1/docs/ja/config/"])
-      expect([surfaceOf(path), targetOf(path)]).toEqual(["www-docs", "v1"])
+      expect([surfaceOf(path), targetOf(path)]).toEqual(["www-docs", ""])
   })
 
   test("leaves the development tools out", () => {
     for (const path of ["/dev", "/dev/components", "/dev/404", "/devices", "/video-editor"])
-      expect(surfaceOf(strip(`/ja${path}`))).toBeUndefined()
+      expect(surfaceOf(strip(`/vi${path}`))).toBeUndefined()
   })
 
   test("targets a release, an extension or a legal document, as a slug the API accepts", () => {

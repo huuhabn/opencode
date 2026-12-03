@@ -168,7 +168,7 @@ function openLockup(root: HTMLElement, focus?: "first" | "last" | "current") {
   // Phones: the labels start at the bar's logo mark and the "›" centres on the bar's last mark (the
   // GitHub mark, on the menu column), from the inline start and end edges (docs-lockup.css).
   const logo = $("[data-component=topbar] [data-slot=logo] [data-slot=icon]")?.getBoundingClientRect()
-  const button = $("[data-component=topbar] [data-component=github-link]")?.getBoundingClientRect()
+  const button = $("[data-component=topbar] [data-component=docs-lang]")?.getBoundingClientRect()
   if (logo?.width && button?.width) {
     const rtl = html.dir === "rtl"
     const centre = button.left + button.width / 2
@@ -325,12 +325,6 @@ on("keydown", (event) => {
   const item = tabs[(next + tabs.length) % tabs.length]
   selectTab(item)
   item.focus()
-})
-
-// The V1 docs' language select (DocsFooter.tsx) opens the page in the language chosen.
-on("change", (event) => {
-  const select = (event.target as Element).closest<HTMLSelectElement>("[data-docs-lang]")
-  if (select) location.assign(select.value)
 })
 
 // Escape closes the section menu (the Contents menu closes itself, contents-spy.ts) and gives focus

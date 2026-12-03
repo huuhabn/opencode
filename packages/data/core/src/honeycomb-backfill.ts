@@ -1,7 +1,8 @@
-import { Client } from "@planetscale/database"
+import { neon } from "@neondatabase/serverless"
 import { readdir } from "node:fs/promises"
 import path from "node:path"
-import { drizzle } from "drizzle-orm/planetscale-serverless"
+import { sql } from "drizzle-orm"
+import { drizzle } from "drizzle-orm/neon-http"
 import { geoStat, modelStat, providerStat } from "./database/schema"
 import { FREE_MODELS, statModel, statProvider } from "./domain/model-normalization"
 import {
@@ -178,7 +179,7 @@ async function importFiles(args: string[]) {
   if (opts.dryRun) return
   if (!opts.databaseUrl) fail("DATABASE_URL is required unless --dry-run is set")
 
-  const db = drizzle({ client: new Client({ url: opts.databaseUrl }) })
+  const db = drizzle({ client: neon(opts.databaseUrl) })
   await upsertModelRows(db, modelRows, opts.upsertChunkSize)
   await upsertProviderRows(db, providerRows, opts.upsertChunkSize)
   await upsertGeoRows(db, geoRows, opts.upsertChunkSize)
@@ -814,8 +815,19 @@ async function upsertModelRows(db: ReturnType<typeof drizzle>, rows: ModelStatRo
     await db
       .insert(modelStat)
       .values(chunk)
-      .onDuplicateKeyUpdate({
+      .onConflictDoUpdate({
+        target: [
+          modelStat.grain,
+          modelStat.period_key,
+          modelStat.dataset,
+          modelStat.tier,
+          modelStat.client,
+          modelStat.source,
+          modelStat.provider,
+          modelStat.model,
+        ],
         set: {
+          updated_at: sql`now()`,
           provider_model: inserted("provider_model"),
           sessions: inserted("sessions"),
           requests: inserted("requests"),
@@ -853,8 +865,18 @@ async function upsertProviderRows(db: ReturnType<typeof drizzle>, rows: Provider
     await db
       .insert(providerStat)
       .values(chunk)
-      .onDuplicateKeyUpdate({
+      .onConflictDoUpdate({
+        target: [
+          providerStat.grain,
+          providerStat.period_key,
+          providerStat.dataset,
+          providerStat.tier,
+          providerStat.client,
+          providerStat.source,
+          providerStat.provider,
+        ],
         set: {
+          updated_at: sql`now()`,
           sessions: inserted("sessions"),
           requests: inserted("requests"),
           unique_users: inserted("unique_users"),
@@ -895,8 +917,20 @@ async function upsertGeoRows(db: ReturnType<typeof drizzle>, rows: GeoStatRow[],
     await db
       .insert(geoStat)
       .values(chunk)
-      .onDuplicateKeyUpdate({
+      .onConflictDoUpdate({
+        target: [
+          geoStat.grain,
+          geoStat.period_key,
+          geoStat.dataset,
+          geoStat.tier,
+          geoStat.client,
+          geoStat.source,
+          geoStat.provider,
+          geoStat.model,
+          geoStat.country,
+        ],
         set: {
+          updated_at: sql`now()`,
           continent: inserted("continent"),
           sessions: inserted("sessions"),
           requests: inserted("requests"),

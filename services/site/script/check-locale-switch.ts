@@ -14,7 +14,7 @@ import { join } from "path"
 const base = process.argv[2] ?? "http://localhost:3011"
 // Ends in English, whose address has no prefix, so Back and Forward cross between a prefixed and an
 // unprefixed address.
-const steps = ["es", "fr", "ar", "en"]
+const steps = ["ar", "en"]
 const address = (locale: string) => (locale === "en" ? "/" : `/${locale}`)
 
 const tmp = await mkdtemp(join(tmpdir(), "locale-switch-"))
@@ -72,7 +72,7 @@ const compare = (where: string, actual: Snapshot, expected: Snapshot) =>
 const reference = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 const expected = Object.fromEntries(
   await Promise.all(
-    ["ja", ...steps].map(async (locale) => {
+    ["vi", ...steps].map(async (locale) => {
       const page = await reference.newPage()
       await page.goto(`${base}${address(locale)}`, { waitUntil: "networkidle" })
       return [locale, await snapshot(page)] as const
@@ -98,7 +98,7 @@ const devices = [
 for (const device of devices) {
   const context = await browser.newContext(device.options)
   const page = await context.newPage()
-  await page.goto(`${base}/ja`, { waitUntil: "networkidle" })
+  await page.goto(`${base}/vi`, { waitUntil: "networkidle" })
   for (const locale of steps) {
     await page.evaluate((selector) => {
       const trigger = [...document.querySelectorAll<HTMLElement>(selector)].find((element) => element.offsetParent)

@@ -1,7 +1,7 @@
 // The stage a `--mode` deploys. Only `dev` and `production` are stages: anything else, including no mode at all, throws,
 // so a typo or a bare `cf deploy` can never fall through to production.
 const hosts = {
-  dev: "dev.opencode.ai",
+  dev: "dev.vexaltrix.com",
   production: "opencode.ai",
 } as const
 
@@ -18,5 +18,5 @@ export function stageHost(value: Stage) {
 }
 
 export function stageAccount(value: Stage) {
-  return value === "dev" ? "d8e944f537ceef3f06a5bd3aec1d7a53" : "15d29c8639fd3733b1b5486a2acfd968"
+  return value === "dev" ? "f6185a1b1093fd2a719fc3af7d5519a5" : "15d29c8639fd3733b1b5486a2acfd968"
 }

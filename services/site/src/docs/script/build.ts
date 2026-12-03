@@ -17,15 +17,14 @@ import solid from "vite-plugin-solid"
 import { cssVariantsForProduction, devOnlyCss } from "../../../script/css-variants-plugin"
 import { foldSettingsForProduction } from "../../../script/fold-settings"
 import { config } from "../../config"
-import { docsSets, latestDocs, v1Docs } from "../config"
-import { docsHref, docsMarkdownHref } from "../lib/navigation"
+import { docsSets, latestDocs } from "../config"
+import { docsHref, docsLocales, docsLocaleSlug, docsMarkdownHref } from "../lib/navigation"
 import type {
   docsSlugs,
   renderDocsMarkdown,
   renderDocsPage,
   renderLlmsTxt,
   renderSitemap,
-  v1EnglishSection,
 } from "../render"
 import { docs } from "../vite"
 
@@ -99,7 +98,6 @@ const render = (await import(path.join(cache, "render/render.js"))) as {
   renderDocsMarkdown: typeof renderDocsMarkdown
   renderLlmsTxt: typeof renderLlmsTxt
   renderSitemap: typeof renderSitemap
-  v1EnglishSection: typeof v1EnglishSection
 }
 
 const write = (href: string, body: string) => Bun.write(path.join(output, href), body)
@@ -112,18 +110,19 @@ await Promise.all(
 const emitted = new Set<string>()
 await Promise.all([
   ...docsSets.flatMap((set) =>
-    render.docsSlugs[set.id].map(async (slug) => {
-      const html = await render.renderDocsPage(set, slug, assets)
-      if (html === undefined) throw new Error(`docs: ${set.base}${slug} did not render`)
-      for (const match of html.matchAll(/\/docs\/_build\/([^"')\s]+)/g)) emitted.add(match[1])
-      await write(`${docsHref(slug, set).replace(/\/?$/, "/")}index.html`, html)
-      const markdown = await render.renderDocsMarkdown(set, slug)
-      if (markdown !== undefined) await write(docsMarkdownHref(slug, set), markdown)
-    }),
+    render.docsSlugs[set.id].flatMap((slug) =>
+      docsLocales.map(async (locale) => {
+        const html = await render.renderDocsPage(set, slug, assets, locale)
+        if (html === undefined) throw new Error(`docs: ${set.base}${slug} did not render`)
+        for (const match of html.matchAll(/\/docs\/_build\/([^"')\s]+)/g)) emitted.add(match[1])
+        const publicSlug = docsLocaleSlug(slug, locale)
+        await write(`${docsHref(publicSlug, set).replace(/\/?$/, "/")}index.html`, html)
+        const markdown = await render.renderDocsMarkdown(set, slug, locale)
+        if (markdown !== undefined) await write(docsMarkdownHref(publicSlug, set), markdown)
+      }),
+    ),
   ),
   write(`${base}llms.txt`, render.renderLlmsTxt(site)),
-  write(`${v1Docs.base}llms.txt`, render.renderLlmsTxt(site, v1Docs, [await render.v1EnglishSection()])),
-  // Only the latest docs are in the sitemap: the V1 docs are noindex.
   write(`${base}sitemap.xml`, render.renderSitemap(site)),
 ])
 

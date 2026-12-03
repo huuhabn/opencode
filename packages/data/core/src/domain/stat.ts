@@ -264,7 +264,7 @@ function unique(values: string[]) {
 }
 
 export function inserted(column: string) {
-  return sql.raw(`values(\`${column}\`)`)
+  return sql.raw(`excluded."${column}"`)
 }
 
 function errorText(cause: unknown): string {

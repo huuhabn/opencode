@@ -1,0 +1,617 @@
+---
+title: "Cấu hình"
+description: "Cấu hình OpenCode trong opencode.json hoặc opencode.jsonc, xem file cấu hình nằm ở đâu, file nào được ưu tiên, và cách thay biến."
+---
+
+Tạo `opencode.jsonc` trong dự án để cấu hình OpenCode. Thêm schema để trình soạn thảo kiểm tra, rồi chỉ đặt những tùy chọn bạn cần.
+
+```jsonc title="opencode.jsonc"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-sonnet-5-5",
+}
+```
+
+Bạn cũng có thể nhờ OpenCode tự cập nhật file này.
+
+## Định dạng
+
+OpenCode hỗ trợ JSON và JSONC. Dùng JSONC khi bạn muốn ghi chú hoặc dấu phẩy cuối dòng.
+
+```jsonc title="opencode.jsonc"
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Dùng mô hình này làm mặc định.
+  "model": "anthropic/claude-sonnet-5-5",
+}
+```
+
+## Vị trí
+
+Đặt cài đặt do máy quản lý, áp dụng cho cả máy, trong thư mục cấu hình hệ thống.
+
+| Nền tảng | Thư mục                                 |
+| -------- | --------------------------------------- |
+| macOS    | `/Library/Application Support/opencode` |
+| Linux    | `/etc/opencode`                         |
+| Windows  | `%ProgramData%\opencode`                |
+
+Thư mục hệ thống hoạt động giống thư mục toàn cục. Ngoài `opencode.json(c)`, nó còn nạp `agents/`, `commands/`, `skills/` và `plugins/` cho mọi người dùng trên máy.
+
+```text
+/etc/opencode/
+├── opencode.json
+├── agents/review.md
+├── commands/release.md
+└── skills/deploy/SKILL.md
+```
+
+Trên macOS, OpenCode cũng đọc tùy chọn do MDM triển khai cho miền `ai.opencode.managed`. Hồ sơ của một người dùng thay hồ sơ của cả máy.
+
+```text
+/Library/Managed Preferences/<user>/ai.opencode.managed.plist
+/Library/Managed Preferences/ai.opencode.managed.plist
+```
+
+Cài đặt được quản lý có độ ưu tiên cao nhất, nên người dùng và dự án không ghi đè được các giá trị đó, và tùy chọn được quản lý ghi đè thư mục hệ thống. Chỉ riêng cài đặt không chặn được người dùng thêm nhà cung cấp, máy chủ MCP, agent hoặc plugin. Hãy dùng [chính sách](/vi/policies#precedence) trong cấu hình được quản lý để áp hạn chế.
+
+Đặt cài đặt của người dùng cho mọi dự án trong cấu hình toàn cục.
+
+```text
+~/.config/opencode/opencode.json(c)
+```
+
+Đặt cài đặt dự án ở một trong hai file này.
+
+```text
+/home/user/projects/my-app/opencode.json(c)
+/home/user/projects/my-app/.opencode/opencode.json(c)
+```
+
+OpenCode tìm từ thư mục hiện tại lên gốc hệ thống tệp. Nó gộp các file `opencode.json(c)` trực tiếp từ thư mục xa nhất tới thư mục gần nhất, rồi gộp các file trong thư mục `.opencode` theo cùng thứ tự. Nghĩa là mọi cấu hình `.opencode` được tìm thấy đều ghi đè mọi cấu hình trực tiếp. Hãy dùng một dạng trong cả cây thư mục, trừ khi bạn cần hành vi đó.
+
+Ví dụ, mở OpenCode từ `/home/user/projects/acme/packages/web`.
+
+```text
+/etc/opencode/opencode.json
+~/.config/opencode/opencode.json
+
+/home/user/projects/acme/
+├── opencode.json
+└── packages/
+    └── web/
+        ├── opencode.json
+        └── src/
+```
+
+OpenCode áp các file này từ độ ưu tiên thấp tới cao.
+
+1. `~/.config/opencode/opencode.json`
+2. `/home/user/projects/acme/opencode.json`
+3. `/home/user/projects/acme/packages/web/opencode.json`
+4. `/etc/opencode/opencode.json`
+
+Cấu hình của gói ghi đè cài đặt trùng từ cấu hình kho, và cấu hình kho ghi đè cấu hình toàn cục. Cấu hình hệ thống ghi đè tất cả. Cài đặt không xung đột được giữ lại. [Chính sách](/vi/policies#precedence) từ file toàn cục và file dự án được xét theo thứ tự ngược lại, và chính sách hệ thống đứng trên tất cả.
+
+## Schema
+
+Schema cấu hình đầy đủ của OpenCode nằm tại [opencode.ai/config.json](https://opencode.ai/config.json).
+
+Thêm trường `$schema` vào file cấu hình để bật kiểm tra và gợi ý trong trình soạn thảo hỗ trợ JSON Schema.
+
+```json title="opencode.json"
+{
+  "$schema": "https://opencode.ai/config.json"
+}
+```
+
+Dùng schema làm nguồn đúng cho các trường có sẵn, giá trị được chấp nhận và hình dạng cấu hình lồng nhau.
+
+### Shell
+
+Đặt shell mà terminal và công cụ shell dùng.
+
+```jsonc
+{
+  "shell": "/bin/zsh",
+}
+```
+
+### Mô hình
+
+Đặt mô hình mặc định theo dạng `provider/model`. Mặc định ở gốc hiện không giữ `#variant`. Tham chiếu mô hình của agent và lệnh thì có thể chọn một biến thể.
+
+```jsonc
+{
+  "model": "anthropic/claude-sonnet-5-5",
+}
+```
+
+Xem [hướng dẫn mô hình](/vi/models) để chọn mô hình và dùng mô hình cục bộ.
+
+### Agent
+
+Chọn agent chính khi một phiên không chỉ định agent.
+
+```jsonc
+{
+  "default_agent": "build",
+}
+```
+
+Xem [hướng dẫn agent](/vi/agents) cho agent có sẵn và agent tùy chỉnh.
+
+### Cập nhật
+
+Điều khiển việc kiểm tra bản cập nhật từ cấu hình toàn cục. Đặt `update` thành `"disable"` để bỏ qua, `"notify"` để hiện bản cập nhật trước khi cài, hoặc `"auto"` để tự cài. Khi không ghi, `update` mặc định là `"notify"`.
+
+Cài tự động không khởi động lại máy chủ đang chạy. Hãy khởi động lại bằng tay để dùng bản vừa cài. Giá trị ở cấp dự án bị bỏ qua.
+
+```jsonc
+{
+  "update": "notify",
+}
+```
+
+### Tên người dùng
+
+Đặt một tên người dùng. OpenCode nhận trường này nhưng không hiện nó trong hội thoại.
+
+```jsonc
+{
+  "username": "alice",
+}
+```
+
+### Quyền
+
+Đặt các quy tắc theo thứ tự để cho phép, từ chối, hoặc hỏi trước khi agent dùng một công cụ trên tài nguyên khớp.
+
+```jsonc
+{
+  "permissions": [
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "ask",
+    },
+  ],
+}
+```
+
+Xem [hướng dẫn quyền](/vi/permissions) về cách khớp quy tắc và các hành động có sẵn.
+
+### Chính sách
+
+Cho phép hoặc từ chối dùng một nhà cung cấp, từ chối cứng một lần kiểm tra quyền, hoặc chặn một máy chủ MCP, skill hay plugin, bằng các câu lệnh theo thứ tự mà cấu hình rộng hơn có thể ghi đè.
+
+```jsonc
+{
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "anthropic", "effect": "allow" },
+    { "action": "tool.use", "resource": "shell:git push *", "effect": "deny" },
+  ],
+}
+```
+
+Xem [hướng dẫn chính sách](/vi/policies) về cách khớp, độ ưu tiên giữa các file cấu hình, và chính sách do Console quản lý.
+
+### Các agent
+
+Ghi đè agent có sẵn hoặc định nghĩa agent chuyên biệt với mô hình, hướng dẫn, chế độ và quyền riêng.
+
+```jsonc
+{
+  "agents": {
+    "reviewer": {
+      "description": "Review changes without editing files",
+      "mode": "subagent",
+      "system": "Focus on correctness, security, and missing tests.",
+      "permissions": [{ "action": "edit", "resource": "*", "effect": "deny" }],
+    },
+  },
+}
+```
+
+Xem [hướng dẫn agent](/vi/agents) cho mọi tùy chọn agent và agent đặt trong file.
+
+### Ảnh chụp
+
+Bật hoặc tắt ảnh chụp hệ thống tệp dùng cho hoàn tác và khôi phục.
+
+```jsonc
+{
+  "snapshots": false,
+}
+```
+
+Xem [hướng dẫn ảnh chụp](/vi/snapshots) về hoàn tác và làm lại.
+
+### Trình theo dõi
+
+Bỏ qua file và thư mục không nên kích hoạt cập nhật hệ thống tệp.
+
+```jsonc
+{
+  "watcher": {
+    "ignore": ["dist/**", "coverage/**"],
+  },
+}
+```
+
+### Bộ định dạng
+
+Định dạng file sau khi công cụ `write`, `edit` hoặc `patch` sửa chúng. Đặt `formatter` thành `true` để bật các bộ định dạng có sẵn.
+
+```jsonc
+{
+  "formatter": true,
+}
+```
+
+Xem [hướng dẫn bộ định dạng](/vi/formatters) cho bộ có sẵn và bộ tùy chỉnh.
+
+### Phương tiện
+
+Điều khiển cách ảnh quá lớn mà công cụ `read` tải được thu nhỏ hoặc từ chối trước khi gửi tới mô hình.
+
+```jsonc
+{
+  "media": {
+    "image": {
+      "auto_resize": true,
+      "max_width": 2000,
+      "max_height": 2000,
+      "max_base64_bytes": 5242880,
+    },
+  },
+}
+```
+
+Xem [hướng dẫn tệp đính kèm](/vi/attachments) về xử lý ảnh và giới hạn.
+
+### Đầu ra
+
+Đặt số dòng và số byte tối đa giữ lại từ kết quả một công cụ.
+
+```jsonc
+{
+  "tool_output": {
+    "max_lines": 2000,
+    "max_bytes": 51200,
+  },
+}
+```
+
+### Tìm kiếm
+
+Chọn cách OpenCode tìm trên web. Dùng `"random"` để tự chọn một nhà cung cấp đang có.
+
+```jsonc
+{
+  "websearch": {
+    "provider": "random",
+  },
+}
+```
+
+Xem [hướng dẫn tìm kiếm web](/vi/websearch) về nhà cung cấp, thông tin xác thực, cách chọn, giới hạn tần suất và cách tắt tìm kiếm.
+
+### MCP
+
+Cấu hình máy chủ Model Context Protocol cục bộ và từ xa. Giá trị `mcp.timeout` toàn cục áp cho máy chủ khai báo trong file cấu hình. `timeout` của từng máy chủ ghi đè giá trị đó.
+
+```jsonc
+{
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": ["bunx", "@playwright/mcp"],
+      },
+    },
+  },
+}
+```
+
+Xem [hướng dẫn MCP](/vi/mcp-servers) về máy chủ từ xa, OAuth, biến môi trường và thời gian chờ.
+
+### Nén ngữ cảnh
+
+Điều khiển việc nén ngữ cảnh tự động và phần ngữ cảnh gần đây được giữ lại.
+
+```jsonc
+{
+  "compaction": {
+    "auto": true,
+    "keep": {
+      "tokens": 15000,
+    },
+    "buffer": "15%",
+  },
+}
+```
+
+`buffer` là phần cửa sổ ngữ cảnh của mô hình được để trống trước khi nén tự động bắt đầu.
+
+Bản tóm tắt cục bộ vẫn là mặc định. Chọn nén của nhà cung cấp cho cả yêu cầu tự động và yêu cầu thủ công bằng chính sách của nhà cung cấp hoặc của mô hình.
+
+```jsonc
+{
+  "providers": {
+    "openai": {
+      "settings": { "compaction": { "type": "native" } },
+      "models": {
+        "gpt-6.1-sol": { "settings": { "compaction": { "type": "summary" } } },
+      },
+    },
+  },
+}
+```
+
+Cài đặt của mô hình ghi đè cài đặt của nhà cung cấp. Nén tự động dùng ngân sách đầu vào còn dùng được của mô hình đã chọn. Điểm kiểm tra của nhà cung cấp giữ các tin nhắn người dùng gần đây trong cùng ngân sách `compaction.keep.tokens` mà bản tóm tắt cục bộ dùng cho phần đuôi được giữ. `compaction.auto: false` ở cấp cao nhất tắt nén tự động mới mà không xóa điểm kiểm tra đã cài. Xem [hướng dẫn nén ngữ cảnh](/vi/compaction) về ngân sách và cách phục hồi khi tràn.
+
+### Làm nóng
+
+Giữ các phiên mô hình vừa dùng ở trạng thái ấm bằng các yêu cầu tạm định kỳ. Làm nóng tắt theo mặc định. Đặt thành `true` để làm nóng ngay trước khi bộ nhớ đệm của từng mô hình hết hạn, tối đa 30 phút.
+
+```jsonc
+{
+  "warming": {
+    "prompt": "Do not perform any work. Reply with exactly: OK",
+    "interval": "auto",
+    "duration": "30 minutes",
+  },
+}
+```
+
+`settings.cache.warming` của nhà cung cấp hoặc mô hình ghi đè giá trị này, và `settings.cache.ttl` đặt thời gian nhà cung cấp giữ bộ nhớ đệm. Xem [hướng dẫn làm nóng](/vi/warming) về cách gửi yêu cầu, tùy chỉnh và chi phí, và [thời gian sống của bộ nhớ đệm](/vi/models#cache-lifetime) cho `cache.ttl`.
+
+### Kỹ năng
+
+Thêm thư mục hoặc URL để OpenCode tìm kỹ năng của agent.
+
+```jsonc
+{
+  "skills": ["./team-skills", "https://example.com/.well-known/skills/"],
+}
+```
+
+Xem [hướng dẫn kỹ năng](/vi/skills) về cấu trúc kỹ năng và cách tự tìm dưới `.opencode/skills/`.
+
+### Lệnh
+
+Định nghĩa lệnh gạch chéo dùng lại được, như các mẫu prompt có tên.
+
+```jsonc
+{
+  "commands": {
+    "review": {
+      "description": "Review the current changes",
+      "template": "Review the current diff for correctness and missing tests.",
+    },
+  },
+}
+```
+
+Xem [hướng dẫn lệnh](/vi/commands) về đối số, mô hình, agent và lệnh đặt trong file.
+
+### Hướng dẫn
+
+Khai báo thêm file hướng dẫn, glob hoặc URL HTTP(S). OpenCode nạp chúng cùng các file `AGENTS.md` được tìm thấy.
+
+```jsonc
+{
+  "instructions": ["CONTRIBUTING.md", "docs/guidelines/*.md"],
+}
+```
+
+Xem [hướng dẫn về instruction](/vi/instructions) cho hướng dẫn của dự án và `AGENTS.md`.
+
+### Tham chiếu
+
+Đưa thư mục cục bộ hoặc kho Git vào như ngữ cảnh hỗ trợ có tên.
+
+```jsonc
+{
+  "references": {
+    "docs": {
+      "path": "../product-docs",
+      "description": "Product behavior and terminology",
+    },
+    "effect": {
+      "repository": "Effect-TS/effect",
+      "branch": "main",
+    },
+  },
+}
+```
+
+Xem [hướng dẫn tham chiếu](/vi/references) về cách viết tắt, mức hiển thị và cách phân giải đường dẫn.
+
+### Worktree
+
+Đặt thư mục cha cho worktree cục bộ mới. OpenCode nối thêm tên worktree được yêu cầu hoặc được tạo.
+
+```jsonc
+{
+  "worktree": {
+    "directory": "../worktrees",
+  },
+}
+```
+
+Đường dẫn tương đối được tính từ bản checkout chuẩn đã lưu của dự án. Điều này áp dụng cho cả cấu hình toàn cục và cấu hình dự án. Đường dẫn tuyệt đối được dùng nguyên trạng, và `~/` được tính từ thư mục nhà của người dùng.
+
+Ví dụ, cấu hình toàn cục này đặt worktree mới dưới thư mục `.lane/trees/` của từng dự án.
+
+```jsonc
+{
+  "worktree": {
+    "directory": ".lane/trees",
+  },
+}
+```
+
+Không có cài đặt này, việc tạo dùng thư mục dữ liệu của máy chủ tại `worktree/<sáu ký tự đầu của ID dự án>`. Việc tạo và làm mới worktree nạp cấu hình từ bản checkout chuẩn đã lưu của dự án, kể cả khi các bản sao khác dùng chung ID dự án. Đổi cài đặt không di chuyển worktree đã có.
+
+Git là mặc định có sẵn. Một [plugin](/vi/build/plugins/server#worktrees) đăng ký một chiến lược sẽ tự trở thành mặc định trong runtime của plugin đó. Thao tác của dự án dùng runtime của bản checkout chuẩn. Tùy chọn riêng của chiến lược thuộc về plugin đó, không thuộc đối tượng cấu hình `worktree`.
+
+### Plugin
+
+Nạp plugin từ gói hoặc thư mục plugin cục bộ. Dùng dạng đối tượng khi plugin nhận tùy chọn.
+
+```jsonc
+{
+  "plugins": [
+    "opencode-example-plugin",
+    {
+      "package": "./plugins/local",
+      "options": {
+        "enabled": true,
+      },
+    },
+  ],
+}
+```
+
+Xem [hướng dẫn plugin](/vi/plugins) về cách nạp và cấu hình plugin.
+
+### Nhà cung cấp
+
+Cấu hình nhà cung cấp và thêm hoặc ghi đè mô hình, cài đặt yêu cầu, header và biến thể mô hình của họ.
+
+```jsonc
+{
+  "providers": {
+    "openai": {
+      "models": {
+        "gpt-6.1-sol-custom": {
+          "modelID": "gpt-6.1-sol",
+          "name": "GPT-6.1 Sol Custom",
+          "limit": {
+            "context": 200000,
+            "output": 32000,
+          },
+        },
+      },
+    },
+  },
+}
+```
+
+`settings.transport: "websocket"` của nhà cung cấp chọn WebSocket của phiên.
+
+Xem [hướng dẫn nhà cung cấp](/vi/providers) về thông tin xác thực, điểm cuối tùy chỉnh, gói nhà cung cấp, vận chuyển WebSocket và cấu hình mô hình.
+
+## Biến
+
+Bạn có thể thay biến trong file cấu hình để tham chiếu biến môi trường và nội dung file. Đặt tham chiếu bên trong chuỗi JSON.
+
+### Biến môi trường
+
+Dùng `{env:VARIABLE_NAME}` để thay biến môi trường.
+
+```jsonc title="opencode.jsonc"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "{env:OPENCODE_MODEL}",
+  "providers": {
+    "anthropic": {
+      "settings": {
+        "apiKey": "{env:ANTHROPIC_API_KEY}",
+      },
+    },
+  },
+}
+```
+
+Nếu biến môi trường chưa được đặt, nó được thay bằng chuỗi rỗng.
+
+### File
+
+Dùng `{file:path/to/file}` để thay bằng nội dung một file.
+
+```jsonc title="opencode.jsonc"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "openai": {
+      "settings": {
+        "apiKey": "{file:~/.secrets/openai-key}",
+      },
+    },
+  },
+}
+```
+
+Đường dẫn file có thể là
+
+- tương đối với thư mục của file cấu hình
+- tuyệt đối, hoặc bắt đầu bằng `~/` cho thư mục nhà
+
+Nếu file không tồn tại, nó được thay bằng chuỗi rỗng.
+
+Các cách này hữu ích để
+
+- giữ dữ liệu nhạy cảm như khóa API trong file riêng
+- dùng chung các đoạn cấu hình giữa nhiều file
+
+## Thử nghiệm
+
+<Callout type="warning">
+  Cài đặt thử nghiệm có thể đổi, hỏng hoặc bị gỡ ở bất kỳ bản phát hành nào mà không báo trước. Đừng dựa vào chúng cho quy trình cần ổn định.
+</Callout>
+
+Mọi cài đặt thử nghiệm nằm dưới khóa `experimental`.
+
+```jsonc title="opencode.jsonc"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "experimental": {
+    "todo": true,
+    "subagent_depth": 2,
+    "image_generate": { "model": "openai/gpt-image-2" },
+    "location_idle_timeout": "4 hours",
+  },
+}
+```
+
+### Việc cần làm
+
+Đặt `todo` thành `true` để agent có công cụ `todowrite` theo dõi việc nhiều bước. Mặc định là `false`.
+
+### Độ sâu subagent
+
+`subagent_depth` đặt mức subagent có thể tự khởi động subagent của mình. Mặc định là `1`, nên một subagent không khởi động được subagent khác.
+
+### Tạo ảnh
+
+`image_generate` đặt mô hình mặc định cho công cụ [`experimental_image_generate`](/vi/tools#image-generate), theo dạng `providerID/modelID`, có thể kèm `#variant`. Khi mô hình đó không có hoặc không xử lý được yêu cầu, OpenCode tự chọn mô hình ảnh khác.
+
+```jsonc
+{
+  "experimental": {
+    "image_generate": {
+      "model": "openai/gpt-image-2",
+    },
+  },
+}
+```
+
+### Thời gian chờ khi vị trí rảnh
+
+`location_idle_timeout` điều khiển một vị trí dự án có thể không có hoạt động phiên bao lâu trước khi OpenCode gỡ các dịch vụ của nó. Giá trị là một khoảng thời gian như `"2 hours"` và mặc định là `"60 minutes"`. Phiên đang chạy và job nền giữ vị trí ở trạng thái đã nạp. Đặt thành `false` để không bao giờ gỡ vị trí đang rảnh. Cấu hình dự án có thể ghi đè giá trị toàn cục.
+
+```jsonc
+{
+  "experimental": {
+    "location_idle_timeout": false,
+  },
+}
+```
+
+### Chính sách cũ
+
+`experimental.policies` đã ngừng dùng. Hãy dùng [`policies`](/vi/policies) ở cấp cao nhất. Khóa cũ vẫn hoạt động và được gộp vào `policies`.

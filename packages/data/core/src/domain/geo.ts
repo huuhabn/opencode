@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, or } from "drizzle-orm"
+import { and, asc, eq, inArray, or, sql } from "drizzle-orm"
 import { Effect, Layer } from "effect"
 import * as Context from "effect/Context"
 import { DatabaseError, DrizzleClient } from "../database"
@@ -155,8 +155,20 @@ export class GeoStatRepo extends Context.Service<GeoStatRepo, GeoStatRepo.Servic
         return db
           .insert(geoStat)
           .values(includeUniqueUsers ? chunk : omitUniqueUsers(chunk))
-          .onDuplicateKeyUpdate({
+          .onConflictDoUpdate({
+            target: [
+              geoStat.grain,
+              geoStat.period_key,
+              geoStat.dataset,
+              geoStat.tier,
+              geoStat.client,
+              geoStat.source,
+              geoStat.provider,
+              geoStat.model,
+              geoStat.country,
+            ],
             set: {
+              updated_at: sql`now()`,
               continent: inserted("continent"),
               sessions: inserted("sessions"),
               requests: inserted("requests"),

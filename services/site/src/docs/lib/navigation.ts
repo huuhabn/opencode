@@ -3,7 +3,7 @@ import type { DocsSet } from "../config"
 export interface DocsNavItem {
   title: string
   slug: string
-  /** A page in another docs set (the V1 docs' Go and Console pages are in the latest docs). */
+  /** A page that lives at another address than its slug. */
   href?: string
 }
 
@@ -210,4 +210,85 @@ export function getDocsSection(slug: string) {
     docsSections.find((section) => section.groups.some((group) => group.items.some((item) => item.slug === slug))) ??
     docsSections[0]
   )
+}
+
+/** English at `/docs`, Vietnamese at `/docs/vi`. */
+export const docsLocales = ["en", "vi"] as const
+export type DocsLocale = (typeof docsLocales)[number]
+
+/** A public slug (`vi/config`, or `vi` for the intro) as its language and content slug. */
+export function parseDocsLocale(slug: string) {
+  if (slug === "vi") return { locale: "vi" as const, slug: "index" }
+  if (slug.startsWith("vi/")) return { locale: "vi" as const, slug: slug.slice("vi/".length) || "index" }
+  return { locale: "en" as const, slug }
+}
+
+/** The public slug of a content page in a language. */
+export function docsLocaleSlug(slug: string, locale: DocsLocale) {
+  if (locale === "en") return slug
+  return slug === "index" ? "vi" : `vi/${slug}`
+}
+
+const viSection: Record<string, string> = {
+  Docs: "Tài liệu",
+  Build: "Xây dựng",
+}
+
+const viGroup: Record<string, string> = {
+  Configure: "Cấu hình",
+  Plugins: "Plugin",
+  Workspace: "Không gian làm việc",
+  Harnesses: "Harness",
+}
+
+const viItem: Record<string, string> = {
+  Intro: "Giới thiệu",
+  Config: "Cấu hình",
+  "Migrate from V1": "Chuyển từ V1",
+  Enterprise: "Doanh nghiệp",
+  Troubleshooting: "Khắc phục sự cố",
+  Agents: "Agent",
+  Models: "Mô hình",
+  Skills: "Kỹ năng",
+  Themes: "Giao diện",
+  Commands: "Lệnh",
+  Plugins: "Plugin",
+  Providers: "Nhà cung cấp",
+  "Web search": "Tìm kiếm web",
+  Network: "Mạng",
+  Snapshots: "Ảnh chụp",
+  Compaction: "Nén ngữ cảnh",
+  Formatters: "Định dạng",
+  References: "Tham chiếu",
+  Attachments: "Tệp đính kèm",
+  Tools: "Công cụ",
+  "MCP servers": "Máy chủ MCP",
+  Permissions: "Quyền",
+  Policies: "Chính sách",
+  Instructions: "Hướng dẫn",
+  Warming: "Làm nóng",
+  Settings: "Cài đặt",
+  Keybinds: "Phím tắt",
+  Theme: "Giao diện",
+  Overview: "Tổng quan",
+  Server: "Máy chủ",
+  Basics: "Cơ bản",
+  Members: "Thành viên",
+  Budgets: "Ngân sách",
+  Billing: "Thanh toán",
+  Inference: "Suy luận",
+}
+
+/** Sidebar titles in the page's language. Slugs stay English, so the URLs do too. */
+export function localizeSection(section: DocsSection, locale: DocsLocale): DocsSection {
+  if (locale === "en") return section
+  return {
+    ...section,
+    title: viSection[section.title] ?? section.title,
+    groups: section.groups.map((group) => ({
+      ...group,
+      title: group.title ? (viGroup[group.title] ?? group.title) : undefined,
+      items: group.items.map((item) => ({ ...item, title: viItem[item.title] ?? item.title })),
+    })),
+  }
 }

@@ -12,7 +12,6 @@ import type { ChangelogRelease } from "~/lib/changelog"
 import { changelogTimeline } from "~/lib/changelog-notes"
 import { latestDocs } from "~/docs/config"
 import { docsHref, docsSections } from "~/docs/lib/navigation"
-import { v1DocsUrl } from "~/lib/docs"
 import { docsIntro, docsToc } from "~/lib/docs-content"
 import { downloadContent } from "~/lib/download-content"
 import { fontContent } from "~/lib/font-content"
@@ -243,14 +242,6 @@ export function buildSearchIndex(
         })),
       ),
     ),
-    {
-      id: "docs:v1",
-      group: "Docs" as const,
-      title: "V1 docs",
-      context: v1DocsUrl(),
-      keywords: "v1 legacy old docs",
-      href: v1DocsUrl(),
-    },
   ]
 
   const actions: SearchItem[] = [

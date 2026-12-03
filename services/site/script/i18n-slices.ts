@@ -217,8 +217,8 @@ if (import.meta.main) {
     for (const [id, slice] of Object.entries(slices))
       console.log(
         `${id.padEnd(44)} ${String(slice.keys.length).padStart(4)} keys  ${slice.areas.join(",").padEnd(40)}` +
-          ["en", "ja", "ar"].map((locale) => ` ${locale} ${gz(locales[locale as Locale].slices[shared[id]])}`).join(""),
+          ["en", "ar", "vi"].map((locale) => ` ${locale} ${gz(locales[locale as Locale].slices[shared[id]])}`).join(""),
       )
-    console.log(`full: ${["en", "ja", "ar"].map((locale) => `${locale} ${gz(locales[locale as Locale].full)}`).join(" ")}`)
+    console.log(`full: ${["en", "ar", "vi"].map((locale) => `${locale} ${gz(locales[locale as Locale].full)}`).join(" ")}`)
   }
 }

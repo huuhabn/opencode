@@ -4,7 +4,7 @@ import { ogWorkerName } from "./og.config"
 import { stage, stageAccount, stageHost } from "./stage"
 
 // The data site (packages/data/app, SolidStart) at /data and /<locale>/data on the main host. `--mode dev` deploys
-// opencode-data-dev on dev.opencode.ai and `--mode production` opencode-data-production on opencode.ai; any other
+// opencode-data-dev on dev.vexaltrix.com and `--mode production` opencode-data-production on opencode.ai; any other
 // mode throws (stage.ts). The routes are its only way in: it has no custom domain or workers.dev URL. An exact `/data`
 // pattern misses `/data?query`, so each pattern is a `/data*` prefix, and route patterns can't wildcard the middle of
 // a path, hence one per locale.
@@ -12,6 +12,7 @@ import { stage, stageAccount, stageHost } from "./stage"
 export default defineConfig(({ mode }) => {
   const current = stage(mode)
   const host = stageHost(current)
+  const zone = current === "dev" ? "vexaltrix.com" : "opencode.ai"
   return {
     // Anomaly
     accountId: stageAccount(current),
@@ -27,13 +28,12 @@ export default defineConfig(({ mode }) => {
         OG_WORKER: bindings.worker({ worker: ogWorkerName(mode) }),
         STAGE: bindings.text(current),
         PUBLIC_URL: bindings.text(`https://${host}/data`),
-        // Set from AWS Secrets Manager (opencode/<stage>/DATA_*) by the deploy job.
-        DATA_DATABASE_HOST: bindings.secret(),
-        DATA_DATABASE_USERNAME: bindings.secret(),
-        DATA_DATABASE_PASSWORD: bindings.secret(),
+        HYPERDRIVE: bindings.hyperdrive({ id: "701f3593efbc46ffa9da215e5957a158" }),
+        R2_SQL_AUTH_TOKEN: bindings.secret(),
+        DATA_HIDDEN_MODELS: bindings.secret(),
       },
       triggers: ["data", ...LOCALES.map((locale) => `${locale}/data`)].map((prefix) =>
-        triggers.fetch({ pattern: `${host}/${prefix}*`, zone: host }),
+        triggers.fetch({ pattern: `${host}/${prefix}*`, zone }),
       ),
       workersDev: false,
       previewUrls: false,

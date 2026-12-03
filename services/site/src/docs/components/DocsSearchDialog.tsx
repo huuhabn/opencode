@@ -36,7 +36,7 @@ export function DocsSearchDialog(props: { set: DocsSet }) {
             aria-controls="docs-search-results"
             aria-autocomplete="list"
             aria-label={i18n.t("site.search.label")}
-            placeholder={i18n.t(props.set.id === "v1" ? "docs.search.v1" : "docs.search.dialog")}
+            placeholder={i18n.t("docs.search.dialog")}
             autocomplete="off"
             autocapitalize="off"
             spellcheck={false}
